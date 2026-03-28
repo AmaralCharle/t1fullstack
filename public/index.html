@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Carros</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            --primary-color: #58a6ff;
+            --primary-hover: #1f6feb;
+            --danger-color: #f85149;
+            --danger-hover: #da3633;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border-color: rgba(240, 246, 252, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(88, 166, 255, 0.3);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.btn-danger {
+            background: var(--danger-color);
+        }
+
+        button.btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        tr {
+            transition: background 0.3s ease;
+        }
+
+        tr:hover {
+            background: var(--surface-hover);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btns button {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-edit {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-edit:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: #fff;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Gerenciamento de Carros</h1>
+
+    <div class="container">
+        <!-- Sidebar: Add/Edit Form -->
+        <div class="card form-container">
+            <h2 id="form-title">Adicionar Novo Carro</h2>
+            <form id="car-form">
+                <input type="hidden" id="car-id">
+                <div class="form-group">
+                    <label for="modelo">Modelo</label>
+                    <input type="text" id="modelo" placeholder="Ex: Civic" required>
+                </div>
+                <div class="form-group">
+                    <label for="marca">Marca</label>
+                    <input type="text" id="marca" placeholder="Ex: Honda" required>
+                </div>
+                <div class="form-group">
+                    <label for="ano">Ano</label>
+                    <input type="number" id="ano" placeholder="Ex: 2023" required>
+                </div>
+                <button type="submit" id="btn-save">Salvar Carro</button>
+                <button type="button" id="btn-cancel" class="btn-danger" style="display: none; margin-top: 10px;">Cancelar</button>
+            </form>
+        </div>
+
+        <!-- Main Content: Cars List -->
+        <div class="card list-container">
+            <h2>Lista de Carros</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Modelo</th>
+                            <th>Marca</th>
+                            <th>Ano</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="car-list">
+                        <!-- Drivers rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Notificação aqui</div>
+
+    <script>
+        const API_URL = '/cars';
+        
+        const carForm = document.getElementById('car-form');
+        const carIdInput = document.getElementById('car-id');
+        const modeloInput = document.getElementById('modelo');
+        const marcaInput = document.getElementById('marca');
+        const anoInput = document.getElementById('ano');
+        const carListTbody = document.getElementById('car-list');
+        const formTitle = document.getElementById('form-title');
+        const btnCancel = document.getElementById('btn-cancel');
+        const btnSave = document.getElementById('btn-save');
+        const toast = document.getElementById('toast');
+
+        let isEditing = false;
+
+        function showToast(message, isError = false) {
+            toast.textContent = message;
+            if (isError) {
+                toast.classList.add('error');
+            } else {
+                toast.classList.remove('error');
+            }
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        async function fetchCars() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("Erro ao buscar carros");
+                const cars = await response.json();
+                renderCars(cars);
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        }
+
+        function renderCars(cars) {
+            carListTbody.innerHTML = '';
+            if(cars.length === 0) {
+                carListTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Nenhum carro encontrado.</td></tr>';
+                return;
+            }
+            cars.forEach(car => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>#${car.id}</td>
+                    <td><strong>${car.modelo}</strong></td>
+                    <td>${car.marca}</td>
+                    <td>${car.ano}</td>
+                    <td class="action-btns">
+                        <button class="btn-edit" onclick="editCar(${car.id}, '${car.modelo}', '${car.marca}', ${car.ano})">Editar</button>
+                        <button class="btn-danger" onclick="deleteCar(${car.id})">Excluir</button>
+                    </td>
+                `;
+                carListTbody.appendChild(tr);
+            });
+        }
+
+        carForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const carData = {
+                modelo: modeloInput.value,
+                marca: marcaInput.value,
+                ano: parseInt(anoInput.value)
+            };
+
+            try {
+                if (isEditing) {
+                    // Update
+                    const id = carIdInput.value;
+                    const res = await fetch(`${API_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(carData)
+                    });
+                    if (!res.ok) throw new Error("Erro ao atualizar!");
+                    showToast("Carro atualizado com sucesso!");
+                } else {
+                    // Create
+                    const res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(carData)
+                    });
+                    if (!res.ok) throw new Error("Erro ao criar!");
+                    showToast("Carro criado com sucesso!");
+                }
+                
+                resetForm();
+                fetchCars();
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        });
+
+        window.editCar = (id, modelo, marca, ano) => {
+            isEditing = true;
+            carIdInput.value = id;
+            modeloInput.value = modelo;
+            marcaInput.value = marca;
+            anoInput.value = ano;
+
+            formTitle.textContent = "Editar Carro #" + id;
+            btnSave.textContent = "Atualizar Carro";
+            btnCancel.style.display = "block";
+        };
+
+        window.deleteCar = async (id) => {
+            if(!confirm(`Tem certeza que deseja excluir o carro #${id}?`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error("Erro ao excluir!");
+                showToast("Carro removido com sucesso!");
+                fetchCars();
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        };
+
+        btnCancel.addEventListener('click', resetForm);
+
+        function resetForm() {
+            carForm.reset();
+            isEditing = false;
+            carIdInput.value = '';
+            formTitle.textContent = "Adicionar Novo Carro";
+            btnSave.textContent = "Salvar Carro";
+            btnCancel.style.display = "none";
+        }
+
+        // Initialize
+        fetchCars();
+    </script>
+</body>
+</html>
